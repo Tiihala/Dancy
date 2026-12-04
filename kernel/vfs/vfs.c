@@ -125,8 +125,14 @@ static int build_vname_locked(const char *name)
 		}
 	}
 
-	if (vname.components[0] && !strcmp(vname.components[0], "boot"))
-		lfn_vname_locked(vname.components);
+	if (vname.components[0] != NULL && vname.components[1] != NULL) {
+		if (!strcmp(vname.components[0], "opt")) {
+			if (!strcmp(vname.components[1], "dancy-32"))
+				return lfn_vname_locked(vname.components), 0;
+			if (!strcmp(vname.components[1], "dancy-64"))
+				return lfn_vname_locked(vname.components), 0;
+		}
+	}
 
 	return 0;
 }
