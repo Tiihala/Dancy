@@ -56,12 +56,12 @@ static const char *create_env_path(void)
 	strcpy(&b[0], "PATH=");
 
 #ifdef __DANCY_32
-	if (!stat((p = "/boot/usr32/bin"), &s))
+	if (!stat((p = "/opt/dancy-32/bin"), &s))
 		strcat(&b[0], p), strcat(&b[0], ":");
 #endif
 
 #ifdef __DANCY_64
-	if (!stat((p = "/boot/usr64/bin"), &s))
+	if (!stat((p = "/opt/dancy-64/bin"), &s))
 		strcat(&b[0], p), strcat(&b[0], ":");
 #endif
 
