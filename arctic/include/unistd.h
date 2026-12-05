@@ -118,9 +118,15 @@ int getopt(int argc, char *const argv[], const char *optstring);
 unsigned int alarm(unsigned int seconds);
 unsigned int sleep(unsigned int seconds);
 
+int execl(const char *path, const char *arg0, ...);
+int execle(const char *path, const char *arg0, ...);
+int execlp(const char *file, const char *arg0, ...);
+
 int execv(const char *path, char *const argv[]);
 int execve(const char *path, char *const argv[], char *const envp[]);
 int execvp(const char *file, char *const argv[]);
+
+int fexecve(int fd, char *const argv[], char *const envp[]);
 
 #define _PC_NAME_MAX 1001
 #define _PC_PATH_MAX 1002
