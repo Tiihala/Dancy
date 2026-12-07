@@ -147,11 +147,10 @@ long double powl(long double x, long double y);
 
 double sin(double x);
 float sinf(float x);
-long double sinl(long double x);
-
 double sinh(double x);
 float sinhf(float x);
 long double sinhl(long double x);
+long double sinl(long double x);
 
 double sqrt(double x);
 float sqrtf(float x);
@@ -159,11 +158,10 @@ long double sqrtl(long double x);
 
 double tan(double x);
 float tanf(float x);
-long double tanl(long double x);
-
 double tanh(double x);
 float tanhf(float x);
 long double tanhl(long double x);
+long double tanl(long double x);
 
 __Dancy_Header_End
 
