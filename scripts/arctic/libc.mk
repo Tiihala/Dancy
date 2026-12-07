@@ -64,11 +64,23 @@ ARCTIC_LIBC_OBJECTS_32= \
  ./o32/arctic/libc/libgen/dirname.o \
  ./o32/arctic/libc/locale/conv.o \
  ./o32/arctic/libc/locale/set.o \
+ ./o32/arctic/libc/math/acos.o \
+ ./o32/arctic/libc/math/asin.o \
+ ./o32/arctic/libc/math/atan.o \
+ ./o32/arctic/libc/math/atan2.o \
  ./o32/arctic/libc/math/ceil.o \
+ ./o32/arctic/libc/math/cos.o \
+ ./o32/arctic/libc/math/exp.o \
+ ./o32/arctic/libc/math/fabs.o \
  ./o32/arctic/libc/math/floor.o \
+ ./o32/arctic/libc/math/fmod.o \
  ./o32/arctic/libc/math/ldexp.o \
+ ./o32/arctic/libc/math/log.o \
  ./o32/arctic/libc/math/log10.o \
  ./o32/arctic/libc/math/pow.o \
+ ./o32/arctic/libc/math/sin.o \
+ ./o32/arctic/libc/math/sqrt.o \
+ ./o32/arctic/libc/math/tan.o \
  ./o32/arctic/libc/misc/__assert.o \
  ./o32/arctic/libc/misc/__main.o \
  ./o32/arctic/libc/misc/debug.o \
@@ -372,11 +384,23 @@ ARCTIC_LIBC_OBJECTS_64= \
  ./o64/arctic/libc/libgen/dirname.o \
  ./o64/arctic/libc/locale/conv.o \
  ./o64/arctic/libc/locale/set.o \
+ ./o64/arctic/libc/math/acos.o \
+ ./o64/arctic/libc/math/asin.o \
+ ./o64/arctic/libc/math/atan.o \
+ ./o64/arctic/libc/math/atan2.o \
  ./o64/arctic/libc/math/ceil.o \
+ ./o64/arctic/libc/math/cos.o \
+ ./o64/arctic/libc/math/exp.o \
+ ./o64/arctic/libc/math/fabs.o \
  ./o64/arctic/libc/math/floor.o \
+ ./o64/arctic/libc/math/fmod.o \
  ./o64/arctic/libc/math/ldexp.o \
+ ./o64/arctic/libc/math/log.o \
  ./o64/arctic/libc/math/log10.o \
  ./o64/arctic/libc/math/pow.o \
+ ./o64/arctic/libc/math/sin.o \
+ ./o64/arctic/libc/math/sqrt.o \
+ ./o64/arctic/libc/math/tan.o \
  ./o64/arctic/libc/misc/__assert.o \
  ./o64/arctic/libc/misc/__main.o \
  ./o64/arctic/libc/misc/debug.o \

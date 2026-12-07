@@ -256,17 +256,53 @@
     ./arctic/libc/locale/set.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/locale/set.c
 
+./o32/arctic/libc/math/acos.o: \
+    ./arctic/libc/math/acos.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/acos.c
+
+./o32/arctic/libc/math/asin.o: \
+    ./arctic/libc/math/asin.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/asin.c
+
+./o32/arctic/libc/math/atan.o: \
+    ./arctic/libc/math/atan.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/atan.c
+
+./o32/arctic/libc/math/atan2.o: \
+    ./arctic/libc/math/atan2.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/atan2.c
+
 ./o32/arctic/libc/math/ceil.o: \
     ./arctic/libc/math/ceil.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/math/ceil.c
+
+./o32/arctic/libc/math/cos.o: \
+    ./arctic/libc/math/cos.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/cos.c
+
+./o32/arctic/libc/math/exp.o: \
+    ./arctic/libc/math/exp.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/exp.c
+
+./o32/arctic/libc/math/fabs.o: \
+    ./arctic/libc/math/fabs.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/fabs.c
 
 ./o32/arctic/libc/math/floor.o: \
     ./arctic/libc/math/floor.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/math/floor.c
 
+./o32/arctic/libc/math/fmod.o: \
+    ./arctic/libc/math/fmod.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/fmod.c
+
 ./o32/arctic/libc/math/ldexp.o: \
     ./arctic/libc/math/ldexp.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/math/ldexp.c
+
+./o32/arctic/libc/math/log.o: \
+    ./arctic/libc/math/log.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/log.c
 
 ./o32/arctic/libc/math/log10.o: \
     ./arctic/libc/math/log10.c $(DANCY_DEPS)
@@ -275,6 +311,18 @@
 ./o32/arctic/libc/math/pow.o: \
     ./arctic/libc/math/pow.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/math/pow.c
+
+./o32/arctic/libc/math/sin.o: \
+    ./arctic/libc/math/sin.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/sin.c
+
+./o32/arctic/libc/math/sqrt.o: \
+    ./arctic/libc/math/sqrt.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/sqrt.c
+
+./o32/arctic/libc/math/tan.o: \
+    ./arctic/libc/math/tan.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/math/tan.c
 
 ./o32/arctic/libc/misc/__assert.o: \
     ./arctic/libc/misc/__assert.c $(DANCY_DEPS)
@@ -2345,17 +2393,53 @@
     ./arctic/libc/locale/set.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/locale/set.c
 
+./o64/arctic/libc/math/acos.o: \
+    ./arctic/libc/math/acos.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/acos.c
+
+./o64/arctic/libc/math/asin.o: \
+    ./arctic/libc/math/asin.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/asin.c
+
+./o64/arctic/libc/math/atan.o: \
+    ./arctic/libc/math/atan.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/atan.c
+
+./o64/arctic/libc/math/atan2.o: \
+    ./arctic/libc/math/atan2.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/atan2.c
+
 ./o64/arctic/libc/math/ceil.o: \
     ./arctic/libc/math/ceil.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/math/ceil.c
+
+./o64/arctic/libc/math/cos.o: \
+    ./arctic/libc/math/cos.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/cos.c
+
+./o64/arctic/libc/math/exp.o: \
+    ./arctic/libc/math/exp.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/exp.c
+
+./o64/arctic/libc/math/fabs.o: \
+    ./arctic/libc/math/fabs.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/fabs.c
 
 ./o64/arctic/libc/math/floor.o: \
     ./arctic/libc/math/floor.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/math/floor.c
 
+./o64/arctic/libc/math/fmod.o: \
+    ./arctic/libc/math/fmod.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/fmod.c
+
 ./o64/arctic/libc/math/ldexp.o: \
     ./arctic/libc/math/ldexp.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/math/ldexp.c
+
+./o64/arctic/libc/math/log.o: \
+    ./arctic/libc/math/log.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/log.c
 
 ./o64/arctic/libc/math/log10.o: \
     ./arctic/libc/math/log10.c $(DANCY_DEPS)
@@ -2364,6 +2448,18 @@
 ./o64/arctic/libc/math/pow.o: \
     ./arctic/libc/math/pow.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/math/pow.c
+
+./o64/arctic/libc/math/sin.o: \
+    ./arctic/libc/math/sin.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/sin.c
+
+./o64/arctic/libc/math/sqrt.o: \
+    ./arctic/libc/math/sqrt.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/sqrt.c
+
+./o64/arctic/libc/math/tan.o: \
+    ./arctic/libc/math/tan.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/math/tan.c
 
 ./o64/arctic/libc/misc/__assert.o: \
     ./arctic/libc/misc/__assert.c $(DANCY_DEPS)
