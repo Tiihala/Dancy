@@ -50,6 +50,7 @@ ARCTIC_LIBC_OBJECTS_32= \
  ./o32/arctic/libc/getopt/getopt.o \
  ./o32/arctic/libc/glob/glob.o \
  ./o32/arctic/libc/glob/globfree.o \
+ ./o32/arctic/libc/grp/grp.o \
  ./o32/arctic/libc/keymap/_keymap.o \
  ./o32/arctic/libc/keymap/_write.o \
  ./o32/arctic/libc/keymap/de.o \
@@ -370,6 +371,7 @@ ARCTIC_LIBC_OBJECTS_64= \
  ./o64/arctic/libc/getopt/getopt.o \
  ./o64/arctic/libc/glob/glob.o \
  ./o64/arctic/libc/glob/globfree.o \
+ ./o64/arctic/libc/grp/grp.o \
  ./o64/arctic/libc/keymap/_keymap.o \
  ./o64/arctic/libc/keymap/_write.o \
  ./o64/arctic/libc/keymap/de.o \

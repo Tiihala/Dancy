@@ -200,6 +200,10 @@
     ./arctic/libc/glob/globfree.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/glob/globfree.c
 
+./o32/arctic/libc/grp/grp.o: \
+    ./arctic/libc/grp/grp.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/grp/grp.c
+
 ./o32/arctic/libc/keymap/_keymap.o: \
     ./arctic/libc/keymap/_keymap.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/keymap/_keymap.c
@@ -2336,6 +2340,10 @@
 ./o64/arctic/libc/glob/globfree.o: \
     ./arctic/libc/glob/globfree.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/glob/globfree.c
+
+./o64/arctic/libc/grp/grp.o: \
+    ./arctic/libc/grp/grp.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/grp/grp.c
 
 ./o64/arctic/libc/keymap/_keymap.o: \
     ./arctic/libc/keymap/_keymap.c $(DANCY_DEPS)
