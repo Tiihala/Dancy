@@ -768,6 +768,10 @@
     ./arctic/libc/stdlib/qsort.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/stdlib/qsort.c
 
+./o32/arctic/libc/stdlib/rand.o: \
+    ./arctic/libc/stdlib/rand.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/stdlib/rand.c
+
 ./o32/arctic/libc/stdlib/realpath.o: \
     ./arctic/libc/stdlib/realpath.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/stdlib/realpath.c
@@ -2912,6 +2916,10 @@
 ./o64/arctic/libc/stdlib/qsort.o: \
     ./arctic/libc/stdlib/qsort.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/stdlib/qsort.c
+
+./o64/arctic/libc/stdlib/rand.o: \
+    ./arctic/libc/stdlib/rand.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/stdlib/rand.c
 
 ./o64/arctic/libc/stdlib/realpath.o: \
     ./arctic/libc/stdlib/realpath.c $(DANCY_DEPS)
