@@ -229,6 +229,7 @@ ARCTIC_LIBC_OBJECTS_32= \
  ./o32/arctic/libc/sys/fdset.o \
  ./o32/arctic/libc/sys/fstat.o \
  ./o32/arctic/libc/sys/ioctl.o \
+ ./o32/arctic/libc/sys/itimer.o \
  ./o32/arctic/libc/sys/lstat.o \
  ./o32/arctic/libc/sys/mkdir.o \
  ./o32/arctic/libc/sys/mmap.o \
@@ -552,6 +553,7 @@ ARCTIC_LIBC_OBJECTS_64= \
  ./o64/arctic/libc/sys/fdset.o \
  ./o64/arctic/libc/sys/fstat.o \
  ./o64/arctic/libc/sys/ioctl.o \
+ ./o64/arctic/libc/sys/itimer.o \
  ./o64/arctic/libc/sys/lstat.o \
  ./o64/arctic/libc/sys/mkdir.o \
  ./o64/arctic/libc/sys/mmap.o \

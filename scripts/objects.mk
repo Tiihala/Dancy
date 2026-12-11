@@ -916,6 +916,10 @@
     ./arctic/libc/sys/ioctl.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/sys/ioctl.c
 
+./o32/arctic/libc/sys/itimer.o: \
+    ./arctic/libc/sys/itimer.c $(DANCY_DEPS)
+	$(ARCTIC_O32)$@ ./arctic/libc/sys/itimer.c
+
 ./o32/arctic/libc/sys/lstat.o: \
     ./arctic/libc/sys/lstat.c $(DANCY_DEPS)
 	$(ARCTIC_O32)$@ ./arctic/libc/sys/lstat.c
@@ -3064,6 +3068,10 @@
 ./o64/arctic/libc/sys/ioctl.o: \
     ./arctic/libc/sys/ioctl.c $(DANCY_DEPS)
 	$(ARCTIC_O64)$@ ./arctic/libc/sys/ioctl.c
+
+./o64/arctic/libc/sys/itimer.o: \
+    ./arctic/libc/sys/itimer.c $(DANCY_DEPS)
+	$(ARCTIC_O64)$@ ./arctic/libc/sys/itimer.c
 
 ./o64/arctic/libc/sys/lstat.o: \
     ./arctic/libc/sys/lstat.c $(DANCY_DEPS)
