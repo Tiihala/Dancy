@@ -21,18 +21,40 @@
 
 static int not_implemented;
 
+long double __dancy_math_cos(long double x)
+{
+	const long double pi_2 = (3.14159265358979 * 2.0);
+
+	long double r;
+	int i;
+
+	while (x < (-pi_2))
+		x += pi_2;
+
+	while (x > (+pi_2))
+		x -= pi_2;
+
+	{
+		long double t = 1.0, s = 1.0;
+		long double xt = (x * x);
+
+		for (i = 1; i < 11; i++)
+			s += (t = -t * xt / ((i * 2) * ((i * 2) - 1)));
+
+		r = s;
+	}
+
+	return r;
+}
+
 double cos(double x)
 {
-	__dancy_debug("Error: cos() is not implemented\n");
-
-	return (void)x, (double)not_implemented;
+	return (double)__dancy_math_cos((long double)x);
 }
 
 float cosf(float x)
 {
-	__dancy_debug("Error: cosf() is not implemented\n");
-
-	return (void)x, (float)not_implemented;
+	return (float)__dancy_math_cos((long double)x);
 }
 
 double cosh(double x)
@@ -58,7 +80,5 @@ long double coshl(long double x)
 
 long double cosl(long double x)
 {
-	__dancy_debug("Error: cosl() is not implemented\n");
-
-	return (void)x, (long double)not_implemented;
+	return __dancy_math_cos(x);
 }

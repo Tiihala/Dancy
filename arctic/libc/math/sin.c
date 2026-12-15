@@ -21,18 +21,40 @@
 
 static int not_implemented;
 
+long double __dancy_math_sin(long double x)
+{
+	const long double pi_2 = (3.14159265358979 * 2.0);
+
+	long double r;
+	int i;
+
+	while (x < (-pi_2))
+		x += pi_2;
+
+	while (x > (+pi_2))
+		x -= pi_2;
+
+	{
+		long double t = x, s = x;
+		long double xt = (x * x);
+
+		for (i = 1; i < 11; i++)
+			s += (t = -t * xt / ((i * 2) * ((i * 2) + 1)));
+
+		r = s;
+	}
+
+	return r;
+}
+
 double sin(double x)
 {
-	__dancy_debug("Error: sin() is not implemented\n");
-
-	return (void)x, (double)not_implemented;
+	return (double)__dancy_math_sin((long double)x);
 }
 
 float sinf(float x)
 {
-	__dancy_debug("Error: sinf() is not implemented\n");
-
-	return (void)x, (float)not_implemented;
+	return (float)__dancy_math_sin((long double)x);
 }
 
 double sinh(double x)
@@ -58,7 +80,5 @@ long double sinhl(long double x)
 
 long double sinl(long double x)
 {
-	__dancy_debug("Error: sinl() is not implemented\n");
-
-	return (void)x, (long double)not_implemented;
+	return __dancy_math_sin(x);
 }

@@ -21,18 +21,34 @@
 
 static int not_implemented;
 
+long double __dancy_math_tan(long double x)
+{
+	extern long double __dancy_math_cos(long double x);
+	extern long double __dancy_math_sin(long double x);
+
+	const long double e = (long double)(1e-12);
+
+	long double c = __dancy_math_cos(x);
+	long double s = __dancy_math_sin(x);
+
+	if (c > -e && c < e) {
+		if (s >= 0.0)
+			return (long double)(1e308);
+		else
+			return (long double)(-1e308);
+	}
+
+	return (s / c);
+}
+
 double tan(double x)
 {
-	__dancy_debug("Error: tan() is not implemented\n");
-
-	return (void)x, (double)not_implemented;
+	return (double)__dancy_math_tan((long double)x);
 }
 
 float tanf(float x)
 {
-	__dancy_debug("Error: tanf() is not implemented\n");
-
-	return (void)x, (float)not_implemented;
+	return (float)__dancy_math_tan((long double)x);
 }
 
 double tanh(double x)
@@ -58,7 +74,5 @@ long double tanhl(long double x)
 
 long double tanl(long double x)
 {
-	__dancy_debug("Error: tanl() is not implemented\n");
-
-	return (void)x, (long double)not_implemented;
+	return __dancy_math_tan(x);
 }
