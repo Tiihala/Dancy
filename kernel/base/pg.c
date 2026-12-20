@@ -818,7 +818,14 @@ int pg_init(void)
 		phys_addr_t addr = kernel->fb_addr;
 
 		for (i = 0; i < map_count; i++) {
-			pg_map_kernel(addr, 0x1000, pg_normal);
+			uint32_t *p = pg_map_kernel(addr, 0x1000, pg_normal);
+
+			if ((p = pg_get_entry(pg_kernel, p)) == NULL)
+				return DE_MEMORY;
+
+			if (kernel->cpu_feature.patbit)
+				*p = *p | 0x80;
+
 			addr += 0x1000;
 		}
 	}
