@@ -119,6 +119,7 @@ void table_init(void)
 	kernel->cpu_feature.osfxr = cpu_osfxr_support;
 	kernel->cpu_feature.nxbit = cpu_nxbit_support;
 	kernel->cpu_feature.gpage = cpu_gpage_support;
+	kernel->cpu_feature.patbit = cpu_patbit_support;
 	kernel->cpu_feature.rdtscp = cpu_rdtscp_support;
 
 	/*

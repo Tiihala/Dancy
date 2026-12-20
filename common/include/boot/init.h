@@ -126,6 +126,7 @@ void ioapic_enable(unsigned isa_irq);
 extern int cpu_osfxr_support;
 extern int cpu_nxbit_support;
 extern int cpu_gpage_support;
+extern int cpu_patbit_support;
 extern int cpu_rdtscp_support;
 
 int cpu_test_features(void);

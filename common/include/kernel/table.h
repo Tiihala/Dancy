@@ -135,6 +135,7 @@ struct kernel_table {
 		int osfxr;
 		int nxbit;
 		int gpage;
+		int patbit;
 		int rdtscp;
 	} cpu_feature;
 

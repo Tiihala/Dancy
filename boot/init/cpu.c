@@ -22,6 +22,7 @@
 int cpu_osfxr_support;
 int cpu_nxbit_support;
 int cpu_gpage_support;
+int cpu_patbit_support;
 int cpu_rdtscp_support;
 
 int cpu_test_features(void)
@@ -54,6 +55,11 @@ int cpu_test_features(void)
 
 	if ((edx & (1u << 13)) != 0)
 		b_log("\tPage Global Bit\n");
+
+	if ((edx & (1u << 16)) != 0) {
+		b_log("\tPage Attribute Table\n");
+		cpu_patbit_support = 1;
+	}
 
 	if ((edx & (1u << 24)) != 0) {
 		b_log("\tFXSAVE and FXRSTOR Instructions\n");
@@ -101,6 +107,20 @@ void cpu_init_control_registers(void)
 	if (cpu_osfxr_support)
 		cr4 |= (1u << 9);
 	cpu_write_cr4(cr4);
+
+
+	/*
+	 * Initialize PAT Register.
+	 */
+	if (cpu_patbit_support) {
+		const uint32_t pat_default = 0x00070406;
+		uint32_t eax, edx;
+
+		cpu_rdmsr(0x00000277u, &eax, &edx);
+
+		if (eax == pat_default && edx == pat_default)
+			edx = 0x01u, cpu_wrmsr(0x00000277u, eax, edx);
+	}
 
 #ifdef DANCY_64
 	/*
