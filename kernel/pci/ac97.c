@@ -21,17 +21,51 @@
 
 struct ac97 {
 	struct pci_id *pci;
-	uint16_t namb_port;
-	uint16_t namm_port;
+
+	uint16_t na_mix_port;
+	uint16_t na_bus_port;
+
+	event_t event;
 };
+
+static void ac97_irq_func(int irq, void *arg)
+{
+	struct ac97 *ac97 = arg;
+
+	(void)irq;
+
+	event_signal(ac97->event);
+}
 
 static int ac97_init_0(struct ac97 *ac97)
 {
 	printk("[AC97] Sound Card Found (%04X %04X)\n",
 		ac97->pci->vendor_id, ac97->pci->device_id);
 
-	printk("[AC97] NAMB Port %04X, NAMM Port %04X\n",
-		(unsigned int)ac97->namb_port, (unsigned int)ac97->namm_port);
+	printk("[AC97] Native Audio Mixer Base Address %04X\n",
+		(unsigned int)ac97->na_mix_port);
+
+	printk("[AC97] Native Audio Bus Mastering Base Address %04X\n",
+		(unsigned int)ac97->na_bus_port);
+
+	if (!(ac97->event = event_create(0)))
+		return DE_MEMORY;
+
+	if (!pci_install_handler(ac97->pci, ac97, ac97_irq_func)) {
+		printk("[AC97] IRQ Install Error\n");
+		return DE_UNSUPPORTED;
+	}
+
+	/*
+	 * Write to the global control register.
+	 */
+	cpu_out16(ac97->na_bus_port + 0x2C, 0x0000);
+	cpu_out16(ac97->na_bus_port + 0x2C, 0x0002);
+
+	/*
+	 * Write to the mixer reset register.
+	 */
+	cpu_out16(ac97->na_mix_port + 0x00, 0x0000);
 
 	return 0;
 }
@@ -53,11 +87,12 @@ static int ac97_init(struct pci_id *pci)
 			return DE_MEMORY;
 
 		memset(ac97, 0, sizeof(*ac97));
-		ac97->pci = pci;
-		ac97->namb_port = (uint16_t)(bar[0] & 0xFFFC);
-		ac97->namm_port = (uint16_t)(bar[1] & 0xFFFC);
 
-		pci_write(pci, 0x04, cmd | 5);
+		ac97->pci = pci;
+		ac97->na_mix_port = (uint16_t)(bar[0] & 0xFFFC);
+		ac97->na_bus_port = (uint16_t)(bar[1] & 0xFFFC);
+
+		pci_write(pci, 0x04, ((cmd & 0xFFFFFFF8) | 0x05));
 
 		r = ac97_init_0(ac97);
 	}
