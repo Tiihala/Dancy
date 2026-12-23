@@ -1993,6 +1993,10 @@
     ./kernel/network/net_node.c $(DANCY_DEPS)
 	$(DANCY_O32)$@ ./kernel/network/net_node.c
 
+./o32/kernel/pci/ac97.o: \
+    ./kernel/pci/ac97.c $(DANCY_DEPS)
+	$(DANCY_O32)$@ ./kernel/pci/ac97.c
+
 ./o32/kernel/pci/ahci.o: \
     ./kernel/pci/ahci.c $(DANCY_DEPS)
 	$(DANCY_O32)$@ ./kernel/pci/ahci.c
@@ -4217,6 +4221,10 @@
 ./o64/kernel/network/net_node.o: \
     ./kernel/network/net_node.c $(DANCY_DEPS)
 	$(DANCY_O64)$@ ./kernel/network/net_node.c
+
+./o64/kernel/pci/ac97.o: \
+    ./kernel/pci/ac97.c $(DANCY_DEPS)
+	$(DANCY_O64)$@ ./kernel/pci/ac97.c
 
 ./o64/kernel/pci/ahci.o: \
     ./kernel/pci/ahci.c $(DANCY_DEPS)
