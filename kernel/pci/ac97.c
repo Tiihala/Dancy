@@ -59,12 +59,12 @@ static void ac97_irq_func(int irq, void *arg)
 	uint16_t port = ac97->na_bus_port;
 
 	void *lock_local = &ac97->lock;
-	int sr;
+	unsigned int sr;
 
 	spin_enter(&lock_local);
 
-	if (((sr =cpu_in8(port + 0x16)) & 0x1C) != 0) {
-		cpu_out8(port + 0x16, (uint8_t)(sr | 0x1C));
+	if (((sr = cpu_in16(port + 0x16)) & 0x1C) != 0) {
+		cpu_out16(port + 0x16, (uint16_t)(sr | 0x1C));
 
 		event_signal(ac97->event);
 		cpu_add32(&ac97->irq_count, 1);
@@ -219,7 +219,7 @@ static int ac97_init_0(struct ac97 *ac97)
 	/*
 	 * Write to the status register (PCM Out).
 	 */
-	cpu_out8(ac97->na_bus_port + 0x16, 0x1C);
+	cpu_out16(ac97->na_bus_port + 0x16, 0x1C);
 
 	/*
 	 * Set the buffer descriptor list (PCM Out).
