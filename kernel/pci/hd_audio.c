@@ -23,16 +23,87 @@ struct hda {
 	struct pci_id *pci;
 	uint8_t *base;
 	size_t size;
+
+	struct {
+		int oss;
+		int iss;
+		int bss;
+		int nsdo;
+		int b64;
+	} gcap;
 };
 
 static int hda_init_0(struct hda *hda)
 {
+	uint32_t val;
+
 	printk("[HDA] Sound Card Found (%04X %04X)\n",
 		hda->pci->vendor_id, hda->pci->device_id);
 
 	printk("[HDA] Base Address %08llX, Size %08X\n",
 		(unsigned long long)((addr_t)hda->base),
 		(unsigned int)((addr_t)hda->size));
+
+	/*
+	 * Read the version and global capabilities.
+	 */
+	{
+		val = cpu_read32(hda->base + 0x00);
+
+		hda->gcap.oss  = (int)((val >> 12) & 0x0F);
+		hda->gcap.iss  = (int)((val >>  8) & 0x0F);
+		hda->gcap.bss  = (int)((val >>  3) & 0x1F);
+		hda->gcap.nsdo = (int)((val >>  1) & 0x03);
+		hda->gcap.b64  = (int)((val >>  0) & 0x01);
+
+		printk("[HDA] Specification Version %d.%d\n",
+			(int)((val >> 24) & 0xFF), (int)((val >> 16) & 0xFF));
+
+		printk("[HDA] Output Streams %d, Input Streams %d, "
+			"Bidirectional Streams %d, %d Bits\n",
+			hda->gcap.oss, hda->gcap.iss, hda->gcap.bss,
+			(hda->gcap.b64 != 0) ? 64 : 32);
+	}
+
+	/*
+	 * Try to reset the controller.
+	 */
+	{
+		const uint32_t gctl_mask = 0xFFFFFEFC;
+		int t1, t2;
+
+		val = cpu_read32(hda->base + 0x08);
+		cpu_write32(hda->base + 0x08, (val & gctl_mask));
+
+		for (t1 = 0; /* void */; t1++) {
+			if ((cpu_read32(hda->base + 0x08) & 1) == 0)
+				break;
+
+			if (t1 == 2000)
+				return DE_UNSUPPORTED;
+
+			cpu_halt(1);
+		}
+
+		cpu_halt(4);
+
+		val = cpu_read32(hda->base + 0x08);
+		cpu_write32(hda->base + 0x08, ((val & gctl_mask) | 1));
+
+		for (t2 = 0; /* void */; t2++) {
+			if ((cpu_read32(hda->base + 0x08) & 1) != 0)
+				break;
+
+			if (t2 == 2000)
+				return DE_UNSUPPORTED;
+
+			cpu_halt(1);
+		}
+
+		cpu_halt(4);
+
+		printk("[HDA] Reset Completed (%d/%d)\n", t1, t2);
+	}
 
 	return 0;
 }
@@ -96,6 +167,8 @@ static int hda_init(struct pci_id *pci)
 			hda->pci = pci;
 			hda->base = base;
 			hda->size = size;
+
+			pci_write(pci, 0x04, cmd | 4);
 
 			r = hda_init_0(hda);
 		}
