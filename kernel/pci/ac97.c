@@ -22,6 +22,9 @@
 struct ac97 {
 	struct pci_id *pci;
 
+	int lock;
+	int state;
+
 	uint16_t na_mix_port;
 	uint16_t na_bus_port;
 
@@ -29,14 +32,37 @@ struct ac97 {
 	size_t bd_size;
 
 	event_t event;
-
 	uint32_t irq_count;
-	uint32_t wait_count;
-
-	int lock;
 
 	void *buffer_array[32];
 };
+
+static int ac97_task(void *arg)
+{
+	struct ac97 *ac97 = arg;
+
+	uint16_t port = ac97->na_bus_port;
+	unsigned int cr, sr;
+
+	task_set_cmdline(task_current(), NULL, "[ac97]");
+
+	while (ac97->state == 0) {
+		event_wait(ac97->event, 500);
+		spin_lock_yield(&ac97->lock);
+
+		if (((sr = cpu_in16(port + 0x16)) & 0x1C) != 0)
+			cpu_out16(port + 0x16, (uint16_t)(sr | 0x1C));
+
+		if ((sr & 0x04) != 0) {
+			cr = cpu_in8(port + 0x1B);
+			cpu_out8(port + 0x1B, (uint8_t)(cr & 0xFE));
+		}
+
+		spin_unlock(&ac97->lock);
+	}
+
+	return 0;
+}
 
 static void *ac97_alloc(size_t size)
 {
@@ -56,26 +82,9 @@ static void *ac97_alloc(size_t size)
 static void ac97_irq_func(int irq, void *arg)
 {
 	struct ac97 *ac97 = arg;
-	uint16_t port = ac97->na_bus_port;
 
-	void *lock_local = &ac97->lock;
-	unsigned int sr;
-
-	spin_enter(&lock_local);
-
-	if (((sr = cpu_in16(port + 0x16)) & 0x1C) != 0) {
-		cpu_out16(port + 0x16, (uint16_t)(sr | 0x1C));
-
-		event_signal(ac97->event);
-		cpu_add32(&ac97->irq_count, 1);
-
-		if ((sr & 0x04) != 0) {
-			uint8_t val = (uint8_t)(cpu_in8(port + 0x1B) & 0xFE);
-			cpu_out8(port + 0x1B, val);
-		}
-	}
-
-	spin_leave(&lock_local);
+	event_signal(ac97->event);
+	cpu_add32(&ac97->irq_count, 1);
 
 	(void)irq;
 }
@@ -85,24 +94,29 @@ static int ac97_write_locked(struct ac97 *ac97,
 {
 	uint16_t port = ac97->na_bus_port;
 	unsigned int val;
+	int r = 0;
 
 	val = cpu_in8(port + 0x15);
 	val = ((val + 1) & 0x1F);
 
 	if (val == (int)cpu_in8(port + 0x14))
-		return DE_RETRY;
+		r = DE_RETRY;
 
-	memcpy(ac97->buffer_array[val], buffer, size);
-	ac97->bd_list[(2 * val) + 1] = (uint32_t)((size / 2) | 0x80000000);
+	if (r == 0) {
+		const uint32_t ioc_bit = 0x80000000;
 
-	cpu_out8(port + 0x15, (uint8_t)val);
+		memcpy(ac97->buffer_array[val], buffer, size);
+		ac97->bd_list[2 * val + 1] = (uint32_t)((size / 2) | ioc_bit);
+
+		cpu_out8(port + 0x15, (uint8_t)val);
+	}
 
 	val = cpu_in8(port + 0x1B);
 
 	if ((val & 0x1D) != 0x1D)
 		val |= 0x1D, cpu_out8(port + 0x1B, (uint8_t)val);
 
-	return 0;
+	return r;
 }
 
 static int n_write(struct vfs_node *node,
@@ -125,45 +139,18 @@ static int n_write(struct vfs_node *node,
 		write_size = ac97->bd_size;
 
 	if (write_size > 0) {
-		void *lock_local = &ac97->lock;
-
-		spin_enter(&lock_local);
+		spin_lock_yield(&ac97->lock);
 
 		if ((r = ac97_write_locked(ac97, write_size, buffer)) == 0)
 			*size = write_size;
 
-		spin_leave(&lock_local);
+		spin_unlock(&ac97->lock);
 	}
 
-	if (r == DE_RETRY) {
-		cpu_add32(&ac97->wait_count, 1);
-
-		if (event_wait(ac97->event, 2000) != 0)
-			return DE_BUSY;
-	}
+	if (r == DE_RETRY)
+		event_signal(ac97->event);
 
 	return r;
-}
-
-static void ac97_test(struct vfs_node *node)
-{
-	struct ac97 *ac97 = node->internal_data;
-
-	static const uint32_t data[16]; /* STATIC */
-	int i, r;
-
-	for (i = 0; i < 64; i++) {
-		size_t size = sizeof(data);
-
-		r = node->n_write(node, 0, &size, &data[0]);
-
-		if (r != 0 && r != DE_RETRY)
-			return;
-	}
-
-	printk("[AC97] Test Successful, IRQ Count %u, Wait Count %u\n",
-		(unsigned int)ac97->irq_count,
-		(unsigned int)ac97->wait_count);
 }
 
 static int ac97_init_0(struct ac97 *ac97)
@@ -254,6 +241,12 @@ static int ac97_init_0(struct ac97 *ac97)
 	cpu_out16(ac97->na_bus_port + 0x2C, 0x0003);
 
 	/*
+	 * Create a kernel task for this driver.
+	 */
+	if (!task_create(ac97_task, ac97, task_detached))
+		return DE_MEMORY;
+
+	/*
 	 * Mount the device node.
 	 */
 	for (i = 0; i < 10; i++) {
@@ -288,8 +281,6 @@ static int ac97_init_0(struct ac97 *ac97)
 
 		node->internal_data = ac97;
 		node->n_write = n_write;
-
-		ac97_test(node);
 
 		r = vfs_mount(name, node);
 		node->n_release(&node);
