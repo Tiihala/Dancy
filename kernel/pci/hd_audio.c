@@ -24,6 +24,9 @@ struct hda {
 	uint8_t *base;
 	size_t size;
 
+	int lock;
+	int state;
+
 	struct {
 		int oss;
 		int iss;
@@ -31,11 +34,63 @@ struct hda {
 		int nsdo;
 		int b64;
 	} gcap;
+
+	event_t event;
+	uint32_t irq_count;
 };
+
+static int hda_task(void *arg)
+{
+	struct hda *hda = arg;
+
+	task_set_cmdline(task_current(), NULL, "[hda]");
+
+	while (hda->state == 0) {
+		event_wait(hda->event, 500);
+		spin_lock_yield(&hda->lock);
+
+		spin_unlock(&hda->lock);
+	}
+
+	return 0;
+}
+
+static void hda_irq_func(int irq, void *arg)
+{
+	struct hda *hda = arg;
+
+	event_signal(hda->event);
+	cpu_add32(&hda->irq_count, 1);
+
+	(void)irq;
+}
+
+static int n_write(struct vfs_node *node,
+	uint64_t offset, size_t *size, const void *buffer)
+{
+	struct hda *hda = node->internal_data;
+	size_t write_size = *size;
+	int r = 0;
+
+	(void)offset;
+	*size = 0;
+
+	if ((write_size % sizeof(uint32_t)) != 0)
+		return DE_ALIGNMENT;
+
+	if (((addr_t)buffer % (addr_t)sizeof(uint32_t)) != 0)
+		return DE_ALIGNMENT;
+
+	if (hda->state != 0)
+		return DE_WRITE;
+
+	return r;
+}
 
 static int hda_init_0(struct hda *hda)
 {
 	uint32_t val;
+	int i;
 
 	printk("[HDA] Sound Card Found (%04X %04X)\n",
 		hda->pci->vendor_id, hda->pci->device_id);
@@ -43,6 +98,14 @@ static int hda_init_0(struct hda *hda)
 	printk("[HDA] Base Address %08llX, Size %08X\n",
 		(unsigned long long)((addr_t)hda->base),
 		(unsigned int)((addr_t)hda->size));
+
+	if (!(hda->event = event_create(0)))
+		return DE_MEMORY;
+
+	if (!pci_install_handler(hda->pci, hda, hda_irq_func)) {
+		printk("[HDA] IRQ Install Error\n");
+		return DE_UNSUPPORTED;
+	}
 
 	/*
 	 * Read the version and global capabilities.
@@ -63,6 +126,9 @@ static int hda_init_0(struct hda *hda)
 			"Bidirectional Streams %d, %d Bits\n",
 			hda->gcap.oss, hda->gcap.iss, hda->gcap.bss,
 			(hda->gcap.b64 != 0) ? 64 : 32);
+
+		if (hda->gcap.oss == 0)
+			return DE_UNSUPPORTED;
 	}
 
 	/*
@@ -103,6 +169,57 @@ static int hda_init_0(struct hda *hda)
 		cpu_halt(4);
 
 		printk("[HDA] Reset Completed (%d/%d)\n", t1, t2);
+	}
+
+	/*
+	 * Create a kernel task for this driver.
+	 */
+	if (!task_create(hda_task, hda, task_detached))
+		return DE_MEMORY;
+
+	/*
+	 * Mount the device node.
+	 */
+	for (i = 0; i < 10; i++) {
+		struct vfs_node *node;
+		char name[24];
+
+		int r = snprintf(&name[0], sizeof(name),
+			"/dev/dancy-audio/%d", i);
+
+		if (r != 18)
+			return DE_UNEXPECTED;
+
+		r = vfs_open(&name[0], &node, 0,
+			vfs_mode_create | vfs_mode_exclusive);
+
+		if (node != NULL)
+			node->n_release(&node);
+
+		if (r == DE_BUSY)
+			continue;
+
+		if (r != 0)
+			return r;
+
+		if ((node = malloc(sizeof(*node))) == NULL)
+			return DE_MEMORY;
+
+		vfs_init_node(node, 0);
+
+		node->count = 1;
+		node->type = vfs_type_character;
+
+		node->internal_data = hda;
+		node->n_write = n_write;
+
+		r = vfs_mount(name, node);
+		node->n_release(&node);
+
+		if (r != 0)
+			return r;
+
+		break;
 	}
 
 	return 0;
