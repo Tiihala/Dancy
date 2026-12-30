@@ -37,6 +37,12 @@ struct hda {
 
 	event_t event;
 	uint32_t irq_count;
+
+	uint32_t *rirb_base;
+	uint32_t *corb_base;
+
+	int rirb_size;
+	int corb_size;
 };
 
 static int hda_task(void *arg)
@@ -46,13 +52,48 @@ static int hda_task(void *arg)
 	task_set_cmdline(task_current(), NULL, "[hda]");
 
 	while (hda->state == 0) {
+		const uint32_t gis_bit = (1u << 31);
+		const uint32_t cis_bit = (1u << 30);
+
+		uint32_t interrupt_status;
+		int corb_status, rirb_status;
+
 		event_wait(hda->event, 500);
+		interrupt_status = cpu_read32(hda->base + 0x24);
+
+		if ((interrupt_status & gis_bit) == 0)
+			continue;
+
 		spin_lock_yield(&hda->lock);
+
+		if ((interrupt_status & cis_bit) != 0) {
+			corb_status = (int)cpu_read8(hda->base + 0x4D) & 0x01;
+			cpu_write8(hda->base + 0x4D, (uint8_t)corb_status);
+
+			if ((corb_status & 0x01) != 0)
+				printk("[HDA] CORB Memory Error\n");
+
+			rirb_status = (int)cpu_read8(hda->base + 0x5D) & 0x05;
+			cpu_write8(hda->base + 0x5D, (uint8_t)rirb_status);
+
+			if ((rirb_status & 0x04) != 0)
+				printk("[HDA] Response Overrun Interrupt\n");
+		}
 
 		spin_unlock(&hda->lock);
 	}
 
 	return 0;
+}
+
+static void *hda_alloc(size_t size)
+{
+	if (size <= 0x1000) {
+		phys_addr_t addr = mm_alloc_pages(mm_kernel, 0);
+		return pg_map_kernel(addr, 0x1000, pg_uncached);
+	}
+
+	return NULL;
 }
 
 static void hda_irq_func(int irq, void *arg)
@@ -169,6 +210,163 @@ static int hda_init_0(struct hda *hda)
 		cpu_halt(4);
 
 		printk("[HDA] Reset Completed (%d/%d)\n", t1, t2);
+	}
+
+	/*
+	 * Allocate the RIRB and CORB buffers.
+	 */
+	{
+		const size_t s = 0x1000;
+		uint32_t *m = hda_alloc(s);
+
+		if (m == NULL)
+			return DE_MEMORY;
+
+		memset(m, 0, s);
+
+		hda->rirb_base = &m[0];
+		hda->corb_base = &m[(s / 2) / sizeof(*m)];
+	}
+
+	/*
+	 * Write to the CORB and RIRB control registers.
+	 */
+	{
+		val = cpu_read8(hda->base + 0x4C) & 0xFC;
+		cpu_write8(hda->base + 0x4C, (uint8_t)val);
+
+		val = cpu_read8(hda->base + 0x5C) & 0xF8;
+		cpu_write8(hda->base + 0x5C, (uint8_t)val);
+	}
+
+	/*
+	 * Set the RIRB and CORB sizes.
+	 */
+	{
+		int rirb_bit = 0, corb_bit = 0;
+		int rirb_val, corb_val;
+
+		rirb_val = (int)cpu_read8(hda->base + 0x5E);
+
+		if ((rirb_val & 0x10) != 0)
+			rirb_bit = 1, hda->rirb_size = 2;
+
+		if ((rirb_val & 0x20) != 0)
+			rirb_bit = 2, hda->rirb_size = 16;
+
+		if ((rirb_val & 0x40) != 0)
+			rirb_bit = 4, hda->rirb_size = 256;
+
+		corb_val = (int)cpu_read8(hda->base + 0x4E);
+
+		if ((corb_val & 0x10) != 0)
+			corb_bit = 1, hda->corb_size = 2;
+
+		if ((corb_val & 0x20) != 0)
+			corb_bit = 2, hda->corb_size = 16;
+
+		if ((corb_val & 0x40) != 0)
+			corb_bit = 4, hda->corb_size = 256;
+
+		printk("[HDA] RIRB Size %d Entries, CORB Size %d Entries\n",
+			hda->rirb_size, hda->corb_size);
+
+		if (rirb_bit == 0 || corb_bit == 0)
+			return DE_UNSUPPORTED;
+
+		rirb_val = ((rirb_val & 0xFC) | rirb_bit);
+		corb_val = ((corb_val & 0xFC) | corb_bit);
+
+		cpu_write8(hda->base + 0x5E, (uint8_t)rirb_val);
+		cpu_write8(hda->base + 0x4E, (uint8_t)corb_val);
+	}
+
+	/*
+	 * Write to the other RIRB registers.
+	 */
+	{
+		val = (uint32_t)((phys_addr_t)((void *)hda->rirb_base));
+
+		if (val == 0)
+			return DE_UNEXPECTED;
+
+		cpu_write32(hda->base + 0x50, val);
+
+		if (hda->gcap.b64)
+			cpu_write32(hda->base + 0x54, 0);
+
+		val = cpu_read16(hda->base + 0x58) & 0x7FFF;
+		cpu_write16(hda->base + 0x58, (uint16_t)(val | 0x8000));
+
+		val = cpu_read16(hda->base + 0x5A) & 0xFF00;
+		cpu_write16(hda->base + 0x5A, (uint16_t)(val | 0x0001));
+	}
+
+	/*
+	 * Write to the other CORB registers.
+	 */
+	{
+		int t1, t2;
+
+		val = (uint32_t)((phys_addr_t)((void *)hda->corb_base));
+
+		if (val == 0)
+			return DE_UNEXPECTED;
+
+		cpu_write32(hda->base + 0x40, val);
+
+		if (hda->gcap.b64)
+			cpu_write32(hda->base + 0x44, 0);
+
+		val = cpu_read16(hda->base + 0x48) & 0xFF00;
+		cpu_write16(hda->base + 0x48, (uint16_t)(val | 0x0000));
+
+		/*
+		 * Set the 'CORB Read Pointer Reset' bit.
+		 */
+		val = cpu_read16(hda->base + 0x4A) & 0x7FFF;
+		cpu_write16(hda->base + 0x4A, (uint16_t)(val | 0x8000));
+
+		for (t1 = 0; /* void */; t1++) {
+			if ((cpu_read16(hda->base + 0x4A) & 0x8000) != 0)
+				break;
+
+			if (t1 == 2000)
+				return DE_UNSUPPORTED;
+
+			cpu_halt(1);
+		}
+
+		/*
+		 * Clear the 'CORB Read Pointer Reset' bit.
+		 */
+		val = cpu_read16(hda->base + 0x4A) & 0x7FFF;
+		cpu_write16(hda->base + 0x4A, (uint16_t)(val | 0x0000));
+
+		for (t2 = 0; /* void */; t2++) {
+			if ((cpu_read16(hda->base + 0x4A) & 0x8000) == 0)
+				break;
+
+			if (t2 == 2000)
+				return DE_UNSUPPORTED;
+
+			cpu_halt(1);
+		}
+
+		printk("[HDA] CORBRP Reset Completed (%d/%d)\n", t1, t2);
+	}
+
+	/*
+	 * Write to the CORB and RIRB control registers.
+	 */
+	{
+		val = cpu_read8(hda->base + 0x4C) & 0xFC;
+		cpu_write8(hda->base + 0x4C, (uint8_t)(val | 0x03));
+
+		val = cpu_read8(hda->base + 0x5C) & 0xF8;
+		cpu_write8(hda->base + 0x5C, (uint8_t)(val | 0x07));
+
+		printk("[HDA] CORB DMA Enabled, RIRB DMA Enabled\n");
 	}
 
 	/*
