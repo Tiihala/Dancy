@@ -61,6 +61,7 @@ struct dsh_builtin {
 extern struct dsh_builtin dsh_builtin_array[];
 
 extern int dsh_exit_code;
+extern int dsh_exit_prompt_color;
 extern int dsh_operate_state;
 extern int dsh_interactive;
 

@@ -20,6 +20,7 @@
 #include "main.h"
 
 int dsh_exit_code = 0;
+int dsh_exit_prompt_color = 0;
 int dsh_operate_state = 1;
 int dsh_interactive = 1;
 
@@ -158,8 +159,15 @@ int operate(struct options *opt)
 		char prompt[2048];
 		char cwd[2048], raw_cwd[256];
 		const size_t cwdmax = 32;
+
+		int prompt_color = 32;
 		size_t offset;
 		char *buffer;
+
+		if (dsh_exit_prompt_color != 0) {
+			prompt_color = dsh_exit_prompt_color;
+			dsh_exit_prompt_color = 0;
+		}
 
 		if (getcwd(&raw_cwd[0], sizeof(raw_cwd)) == NULL)
 			raw_cwd[0] = '\0';
@@ -172,11 +180,13 @@ int operate(struct options *opt)
 			offset = cwdmax;
 
 			r = snprintf(&prompt[0], sizeof(prompt),
-				"\r\033[2K\033[1;32m[\033[1;90m..."
-				"\033[1;32m%s]$\033[0m ", &cwd[0]);
+				"\r\033[2K\033[1;%dm[\033[1;90m..."
+				"\033[1;%dm%s]$\033[0m ",
+				prompt_color, prompt_color, &cwd[0]);
 		} else {
 			r = snprintf(&prompt[0], sizeof(prompt),
-				"\r\033[2K\033[1;32m[%s]$\033[0m ", &cwd[0]);
+				"\r\033[2K\033[1;%dm[%s]$\033[0m ",
+				prompt_color, &cwd[0]);
 		}
 
 		offset += 4;

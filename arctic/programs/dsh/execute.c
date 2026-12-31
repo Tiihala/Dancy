@@ -75,6 +75,9 @@ static void execute_spawn(struct dsh_execute_state *state, const char *path)
 		}
 	}
 
+	if (dsh_exit_code != 0)
+		dsh_exit_prompt_color = 91;
+
 	while (state->pgroup > 1) {
 		if (waitpid(-state->pgroup, NULL, 0) <= 0)
 			break;
