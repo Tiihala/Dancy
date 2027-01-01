@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Antti Tiihala
+ * Copyright (c) 2026, 2027 Antti Tiihala
  *
  * Permission to use, copy, modify, and/or distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -374,6 +374,42 @@ static int hda_init_0(struct hda *hda)
 	 */
 	if (!task_create(hda_task, hda, task_detached))
 		return DE_MEMORY;
+
+	/*
+	 * Write to the interrupt control register.
+	 */
+	{
+		val = 0;
+
+		for (i = 0; i < hda->gcap.bss; i++)
+			val = (val << 1) | 1;
+
+		for (i = 0; i < hda->gcap.oss; i++)
+			val = (val << 1) | 1;
+
+		for (i = 0; i < hda->gcap.iss; i++)
+			val = (val << 1) | 1;
+
+		val = (val | (1u << 31) | (1u << 30));
+
+		cpu_write32(hda->base + 0x20, val);
+	}
+
+	/*
+	 * Read the state change status register.
+	 */
+	{
+		val = cpu_read16(hda->base + 0x0E);
+
+		for (i = 0; i < 15; i++) {
+			uint32_t b = (uint32_t)(1u << i);
+
+			if ((val & b) == 0)
+				continue;
+
+			printk("[HDA] SDIWAKE[%d] Flag Set\n", i);
+		}
+	}
 
 	/*
 	 * Mount the device node.
